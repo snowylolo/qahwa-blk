@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth select-none bg-[#030303]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Qahwa BLK // Extraordinary Roasters & Sound Architecture</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Plus+Jakarta+Sans:wght@200;400;600&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #030303; cursor: none; }
+        
+        /* Disable custom cursor on all touch screens */
+        @media (pointer: coarse) {
+            body { cursor: auto; }
+            #magnetic-cursor, #magnetic-ring { display: none !important; }
+        }
+
+        /* Fluid Text Outlines */
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.15);
+            color: transparent;
+            transition: -webkit-text-stroke 0.4s;
+        }
+        .text-outline:hover {
+            -webkit-text-stroke: 1px #f59e0b;
+        }
+
+        /* High-End Noise Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.025;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        /* Cinematic Magnetic Fluid Ring */
+        #magnetic-cursor {
+            width: 8px; height: 8px; background-color: #f59e0b;
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 100; transform: translate(-50%, -50%);
+        }
+        #magnetic-ring {
+            width: 40px; height: 40px; border: 1px solid rgba(245, 158, 11, 0.3);
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 99;
+            transform: translate(-50%, -50%); transition: cubic-bezier(0.1, 0.8, 0.3, 1) 0.15s;
+        }
+
+        /* Dynamic Interactions */
+        .magnetic-active #magnetic-ring {
+            width: 80px; height: 80px; background-color: rgba(245, 158, 11, 0.05); border-color: #f59e0b;
+        }
+        .magnetic-active #magnetic-cursor { transform: translate(-50%, -50%) scale(2); background-color: #fff; }
+
+        /* Premium Glassmorphism Cards */
+        .bento-card {
+            background: linear-gradient(135deg, rgba(15, 15, 15, 0.7) 0%, rgba(5, 5, 5, 0.3) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: border-color 0.5s, box-shadow 0.5s, transform 0.5s;
+        }
+        @media (min-width: 768px) {
+            .bento-card:hover {
+                border-color: rgba(245, 158, 11, 0.25);
+                box-shadow: 0 30px 60px -15px rgba(0,0,0,0.8), 0 0 50px -10px rgba(245,158,11,0.05);
+                transform: translateY(-4px);
+            }
+        }
+    </style>
+</head>
+<body class="text-zinc-200 antialiased overflow-x-hidden">
+
+    <div class="noise-overlay"></div>
+    <div id="magnetic-cursor" class="hidden md:block"></div>
+    <div id="magnetic-ring" class="hidden md:block"></div>
+    <canvas id="ambient-mesh" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <div id="kinetic-loader" class="fixed inset-0 bg-[#030303] z-[999] flex flex-col justify-center items-center font-syne px-6 text-center">
+        <div class="overflow-hidden">
+            <h2 class="text-4xl md:text-7xl font-extrabold tracking-tighter text-white translate-y-full" id="load-logo">QAHWA BLK</h2>
+        </div>
+        <div class="text-amber-500 font-mono tracking-[0.2em] md:tracking-[0.4em] text-[9px] md:text-[10px] mt-3 opacity-0 uppercase" id="load-sub">
+            Al-Bayader // Mechanical Audio
+        </div>
+    </div>
+
+    <header class="fixed top-0 left-0 w-full z-50 px-6 py-4 md:px-12 md:py-6 bg-[#030303]/40 backdrop-blur-md md:bg-transparent md:backdrop-blur-none border-b border-white/5 md:border-none">
+        <div class="w-full flex justify-between items-center">
+            <a href="#hero" class="font-syne text-lg md:text-xl font-extrabold tracking-tighter text-white hover:text-amber-500 transition-colors">BLK.</a>
+            <nav class="hidden md:flex space-x-16 text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-400">
+                <a href="#philosophy" class="hover:text-white transition-colors">01 / Concept</a>
+                <a href="#menu-matrix" class="hover:text-white transition-colors">02 / Matrix</a>
+                <a href="#curations" class="hover:text-white transition-colors">03 / Sound</a>
+            </nav>
+            <a href="https://www.talabat.com" target="_blank" class="font-syne text-[11px] md:text-xs font-bold uppercase tracking-wider border border-white/20 hover:border-amber-500 bg-white/5 hover:bg-amber-500 hover:text-black px-4 py-2.5 md:px-6 md:py-3 rounded-full transition-all duration-300">Order Now</a>
+        </div>
+    </header>
+
+    <section id="hero" class="relative min-h-screen flex items-center justify-center px-6 md:px-12 z-10 pt-24 md:pt-20">
+        <div class="max-w-6xl mx-auto w-full space-y-8 md:space-y-12">
+            <div class="space-y-4">
+                <div class="flex items-center space-x-2 md:space-x-3 text-amber-500 font-mono text-[9px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] uppercase">
+                    <span>Amman, Jordan</span>
+                    <span class="w-1 h-1 bg-zinc-700 rounded-full"></span>
+                    <span>Continuous Protocol</span>
+                </div>
+                <h1 class="font-syne text-3xl sm:text-5xl md:text-[6.5rem] font-extrabold leading-[1.1] md:leading-[0.95] tracking-tighter text-white">
+                    VIBES PARAMOUNT.<br class="hidden md:inline">
+                    <span class="text-outline">STARBUCKS OBSOLETE.</span>
+                </h1>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 pt-2 items-center">
+                <p class="md:col-span-6 text-zinc-400 text-xs md:text-base font-light leading-relaxed max-w-xl">
+                    "This place shits on Starbucks any day of the week. Amazing vibes. Fantastic music." Rated 4.9 by 400+ operators. Impeccable spatial geometry on Hussein Khawjah St.
+                </p>
+                <div class="md:col-span-6 flex flex-col sm:flex-row gap-4 md:justify-end">
+                    <a href="https://www.talabat.com" target="_blank" class="w-full sm:w-auto text-center bg-amber-500 text-black font-syne text-xs font-bold uppercase tracking-widest px-8 py-4 rounded-full hover:bg-white transition-all duration-300 shadow-[0_20px_40px_rgba(245,158,11,0.15)]">
+                        Launch Talabat Delivery
+                    </a>
+                    <a href="https://maps.google.com" target="_blank" class="w-full sm:w-auto text-center border border-zinc-800 text-zinc-300 font-syne text-xs font-bold uppercase tracking-widest px-8 py-4 rounded-full hover:border-white transition-all duration-300">
+                        Map Destination
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="philosophy" class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-32 z-10 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+            
+            <div class="lg:col-span-8 bento-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-14 flex flex-col justify-between group min-h-[300px] md:min-h-[400px]">
+                <span class="font-mono text-[9px] md:text-[10px] tracking-[0.3em] text-zinc-600 uppercase">01 // Architectural Space</span>
+                <div class="space-y-4 md:space-y-6 mt-8 lg:mt-0">
+                    <h2 class="font-syne text-xl md:text-5xl font-bold tracking-tight text-white leading-snug md:leading-tight">
+                        Designed for deep focus, <span class="text-amber-500 italic">impeccable track selection</span>, and raw premium coffee execution.
+                    </h2>
+                    <p class="text-zinc-400 text-xs md:text-sm font-light max-w-xl leading-relaxed">
+                        Every lighting vector, acoustic component, and roast configuration is calibrated specifically to provide an unparalleled working environment in Al-Bayader.
+                    </p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 bento-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 flex flex-col justify-between min-h-[160px] md:min-h-0">
+                <div class="flex justify-between items-start">
+                    <span class="font-mono text-[9px] md:text-[10px] tracking-[0.3em] text-zinc-600 uppercase">02 // Transit Logistics</span>
+                    <span class="text-lg text-amber-500">🚗</span>
+                </div>
+                <div class="space-y-1 mt-6 lg:mt-0">
+                    <h3 class="font-syne text-lg font-bold text-white">Elite Drive-Through</h3>
+                    <p class="text-zinc-500 text-xs font-light leading-relaxed">High-volume optimization engineered for the morning workflow. Seamless collection.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 bento-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 flex flex-col justify-between min-h-[160px] md:min-h-0">
+                <div class="flex justify-between items-start">
+                    <span class="font-mono text-[9px] md:text-[10px] tracking-[0.3em] text-zinc-600 uppercase">03 // Cultural Event</span>
+                    <span class="text-lg text-amber-500">🛡️</span>
+                </div>
+                <div class="space-y-2 mt-6 lg:mt-0">
+                    <h3 class="font-syne text-lg font-bold text-white">Verified Hospitality</h3>
+                    <p class="text-zinc-500 text-xs font-light italic leading-relaxed">"The young man was super and he even rescued me from a parking ticket!"</p>
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-zinc-500 block">— Operational Record</span>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 bento-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-12 flex flex-col justify-between relative overflow-hidden min-h-[180px] md:min-h-0">
+                <span class="font-mono text-[9px] md:text-[10px] tracking-[0.3em] text-zinc-600 uppercase z-10">04 // Audio Architecture</span>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 z-10 mt-6 lg:pt-12">
+                    <div class="space-y-1">
+                        <h3 class="font-syne text-xl md:text-2xl font-bold text-white">Curated Sound Systems</h3>
+                        <p class="text-zinc-400 text-xs font-light max-w-sm">Deep minimal ambient basslines designed to enhance structural programming concentration cycles.</p>
+                    </div>
+                    <div class="flex items-end space-x-1 h-8 md:h-12 self-end sm:self-auto">
+                        <div class="w-[3px] bg-amber-500/40 h-6 md:h-8 animate-[pulse_1s_infinite_0.1s]"></div>
+                        <div class="w-[3px] bg-amber-500 h-8 md:h-12 animate-[pulse_0.8s_infinite_0.3s]"></div>
+                        <div class="w-[3px] bg-white h-4 md:h-6 animate-[pulse_1.2s_infinite_0.5s]"></div>
+                        <div class="w-[3px] bg-amber-500 h-6 md:h-10 animate-[pulse_0.9s_infinite_0.2s]"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="menu-matrix" class="max-w-7xl mx-auto px-6 md:px-12 py-16 md:py-24 z-10 relative">
+        <div class="w-full flex flex-col md:flex-row justify-between items-start md:items-end border-b border-zinc-900 pb-8 md:pb-12 mb-8 md:mb-16">
+            <div class="space-y-2 md:space-y-4">
+                <span class="font-mono text-[9px] md:text-[10px] tracking-[0.3em] text-amber-500 uppercase">Formulation Catalog</span>
+                <h2 class="font-syne text-3xl md:text-6xl font-extrabold text-white tracking-tighter">THE MATRICES.</h2>
+            </div>
+            <p class="text-zinc-500 font-mono text-[9px] md:text-[10px] tracking-[0.2em] uppercase mt-4 md:mt-0">Price Spectrum // JOD 1.00 — 5.00</p>
+        </div>
+
+        <div class="divide-y divide-zinc-900/60">
+            <div class="group flex flex-col md:flex-row justify-between items-start md:items-center py-6 md:py-10 transition-colors duration-300 hover:bg-white/[0.01] md:px-4 gap-4 md:gap-0">
+                <div class="flex items-start space-x-4 md:space-x-6">
+                    <span class="font-mono text-zinc-700 text-xs md:text-sm mt-1">01</span>
+                    <div>
+                        <h3 class="font-syne text-lg md:text-2xl font-bold text-white md:group-hover:translate-x-2 transition-transform duration-300">Iced Rose Latte</h3>
+                        <p class="text-zinc-500 text-xs font-light mt-1">The hallmark extraction. Refined, botanical, smooth signature formula.</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-8 self-end md:self-center">
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-zinc-500 bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">Top Velocity</span>
+                    <span class="font-syne text-sm md:text-xl text-amber-500 font-bold">Premium</span>
+                </div>
+            </div>
+
+            <div class="group flex flex-col md:flex-row justify-between items-start md:items-center py-6 md:py-10 transition-colors duration-300 hover:bg-white/[0.01] md:px-4 gap-4 md:gap-0">
+                <div class="flex items-start space-x-4 md:space-x-6">
+                    <span class="font-mono text-zinc-700 text-xs md:text-sm mt-1">02</span>
+                    <div>
+                        <h3 class="font-syne text-lg md:text-2xl font-bold text-white md:group-hover:translate-x-2 transition-transform duration-300">Ceremonial Grade Matcha</h3>
+                        <p class="text-zinc-500 text-xs font-light mt-1">Pure stone-ground single-origin emerald matcha whisked flawlessly over oat elements.</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-8 self-end md:self-center">
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-zinc-500">Pure Grade</span>
+                    <span class="font-syne text-sm md:text-xl text-zinc-400 font-bold">Elite</span>
+                </div>
+            </div>
+
+            <div class="group flex flex-col md:flex-row justify-between items-start md:items-center py-6 md:py-10 transition-colors duration-300 hover:bg-white/[0.01] md:px-4 gap-4 md:gap-0">
+                <div class="flex items-start space-x-4 md:space-x-6">
+                    <span class="font-mono text-zinc-700 text-xs md:text-sm mt-1">03</span>
+                    <div>
+                        <h3 class="font-syne text-lg md:text-2xl font-bold text-white md:group-hover:translate-x-2 transition-transform duration-300">Traditional Fresh Khalawi</h3>
+                        <p class="text-zinc-500 text-xs font-light mt-1">Deep complex cultural profile executed with microscopic temperature stability variables.</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-8 self-end md:self-center">
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-zinc-500">Traditional</span>
+                    <span class="font-syne text-sm md:text-xl text-zinc-400 font-bold">Classic</span>
+                </div>
+            </div>
+
+            <div class="group flex flex-col md:flex-row justify-between items-start md:items-center py-6 md:py-10 transition-colors duration-300 hover:bg-white/[0.01] md:px-4 gap-4 md:gap-0">
+                <div class="flex items-start space-x-4 md:space-x-6">
+                    <span class="font-mono text-zinc-700 text-xs md:text-sm mt-1">04</span>
+                    <div>
+                        <h3 class="font-syne text-lg md:text-2xl font-bold text-white md:group-hover:translate-x-2 transition-transform duration-300">Artisan Fudgy Brownies</h3>
+                        <p class="text-zinc-500 text-xs font-light mt-1">Impeccable crisp exterior shell with a heavy, decadent molten center density.</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 md:space-x-8 self-end md:self-center">
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-zinc-500">Baked Daily</span>
+                    <span class="font-syne text-sm md:text-xl text-zinc-400 font-bold">Confection</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="w-full bg-zinc-950/40 border-y border-zinc-900 py-8 md:py-16 overflow-hidden relative z-10 whitespace-nowrap">
+        <div id="marquee-track" class="inline-block text-2xl md:text-7xl font-extrabold tracking-tighter uppercase text-zinc-900 font-syne select-none">
+            THIS PLACE SHITS ON STARBUCKS ANY DAY OF THE WEEK • AMAZING VIBES • FANTASTIC MUSIC • THIS PLACE SHITS ON STARBUCKS ANY DAY OF THE WEEK • AMAZING VIBES • FANTASTIC MUSIC • 
+        </div>
+    </section>
+
+    <footer id="curations" class="relative z-10 border-t border-zinc-900 bg-[#020202] px-6 md:px-12 py-16 md:py-24 font-sans text-[11px] md:text-xs text-zinc-600">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+            <div class="md:col-span-5 space-y-3">
+                <h3 class="font-syne text-white font-black text-lg md:text-xl tracking-tighter">QAHWA BLK</h3>
+                <p class="max-w-xs font-light leading-relaxed text-zinc-500">
+                    Redefining spatial extraction layers and mechanical acoustic vibes within Amman. Overriding generic market metrics permanently.
+                </p>
+            </div>
+            <div class="md:col-span-4 space-y-2 font-light">
+                <p class="text-zinc-400 font-mono text-[9px] md:text-[10px] tracking-widest uppercase">System Core Coordinates</p>
+                <p class="text-zinc-500">Hussein Khawjah St., Al-Bayader, Amman, Jordan</p>
+                <p class="text-zinc-500">Operational Readiness: Daily 07:00 AM Call Time</p>
+                <p class="text-zinc-500">Comms Hub: (06) 582 6736</p>
+            </div>
+            <div class="md:col-span-3 md:text-right flex flex-col justify-between items-start md:items-end gap-6 md:gap-4">
+                <div class="text-zinc-400 font-mono tracking-widest text-[9px] md:text-[10px] uppercase bg-zinc-900/80 px-4 py-2 border border-zinc-800/80 rounded-md">Status: Elite / 4.9 Stars</div>
+                <p class="font-mono text-[9px]">© 2026 Qahwa BLK Matrix. All Framework Operations Validated.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Preloader Sequence
+        window.addEventListener('DOMContentLoaded', () => {
+            const tl = gsap.timeline();
+            tl.to("#load-logo", { y: 0, duration: 0.6, ease: "power4.out" })
+              .to("#load-sub", { opacity: 1, duration: 0.3 }, "-=0.1")
+              .to("#kinetic-loader", { opacity: 0, duration: 0.5, delay: 0.4, ease: "power2.inOut", onComplete: () => {
+                  document.getElementById("kinetic-loader").style.display = "none";
+              }});
+        });
+
+        // Custom Mouse Pointer Handling (Only for desktop)
+        if (window.matchMedia("(pointer: fine)").matches) {
+            const mCursor = document.getElementById('magnetic-cursor');
+            const mRing = document.getElementById('magnetic-ring');
+
+            document.addEventListener('mousemove', (e) => {
+                gsap.to(mCursor, { x: e.clientX, y: e.clientY, duration: 0 });
+                gsap.to(mRing, { x: e.clientX, y: e.clientY, duration: 0.15 });
+            });
+
+            document.querySelectorAll('a, button, .bento-card, .group').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('magnetic-active'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('magnetic-active'));
+            });
+        }
+
+        // Lightweight WebGL Ambient Engine Optimization for Mobile
+        const canvas = document.getElementById('ambient-mesh');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false }); // Fast alias profile
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Capped resolution depth
+
+        const geom = new THREE.BufferGeometry();
+        // Cut particle count in half on mobile screens to preserve frame rate stability
+        const isMobile = window.innerWidth < 768;
+        const count = isMobile ? 180 : 400;
+        const positions = new Float32Array(count * 3);
+
+        for (let i = 0; i < count * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 8;
+            positions[i + 1] = (Math.random() - 0.5) * 6;
+            positions[i + 2] = (Math.random() - 0.5) * 4;
+        }
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const mat = new THREE.PointsMaterial({
+            size: isMobile ? 0.02 : 0.012,
+            color: 0xf59e0b,
+            transparent: true,
+            opacity: 0.4,
+            blending: THREE.AdditiveBlending
+        });
+
+        const pointCloud = new THREE.Points(geom, mat);
+        scene.add(pointCloud);
+        camera.position.z = 4;
+
+        let mouseX = 0, mouseY = 0;
+        if (!isMobile) {
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) - 0.5;
+                mouseY = -(e.clientY / window.innerHeight) + 0.5;
+            });
+        }
+
+        // Render Frame Loop
+        const tick = () => {
+            requestAnimationFrame(tick);
+            const time = Date.now() * 0.0001;
+            
+            pointCloud.rotation.y = time * 0.15;
+            pointCloud.rotation.x = time * 0.08;
+            
+            if (!isMobile) {
+                pointCloud.position.x += (mouseX * 0.8 - pointCloud.position.x) * 0.02;
+                pointCloud.position.y += (mouseY * 0.8 - pointCloud.position.y) * 0.02;
+            }
+
+            renderer.render(scene, camera);
+        };
+        tick();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Efficient Marquee Calculation
+        const marquee = document.getElementById('marquee-track');
+        let currentScroll = 0;
+        let targetScroll = 0;
+        
+        window.addEventListener('scroll', () => {
+            targetScroll = window.scrollY * 0.12;
+        });
+
+        const updateMarquee = () => {
+            currentScroll += (targetScroll - currentScroll) * 0.05;
+            marquee.style.transform = `translateX(${-currentScroll % 50}%)`;
+            requestAnimationFrame(updateMarquee);
+        };
+        updateMarquee();
+    </script>
+</body>
+</html>
